@@ -407,11 +407,13 @@
             Interface: {{ prod_interface }}
             MAC: {{ network_config.primary.mac }}
             DHCP Reserved: {{ prod_ip }}
+          {% if mgmt_interface is defined and mgmt_interface is not none and mgmt_interface | length > 0 %}
 
           Management Bridge ({{ mgmt_bridge }}):
             Interface: {{ mgmt_interface }}
             MAC: {{ network_config.cluster.mac }}
             DHCP Reserved: {{ mgmt_ip }}
+          {% endif %}
 
           Backup: {{ backup_result.dest }}
         mode: '0644'

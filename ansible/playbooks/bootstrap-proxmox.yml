@@ -358,17 +358,13 @@
     - name: Verify both bridges exist
       ansible.builtin.command: ip link show {{ item }}
       changed_when: false
-      loop:
-        - "{{ prod_bridge }}"
-        - "{{ mgmt_bridge }}"
+      loop: "{{ [prod_bridge, mgmt_bridge | default('')] | select() | list }}"
       register: bridge_check
 
     - name: Get bridge IP addresses
       ansible.builtin.command: ip addr show {{ item }}
       changed_when: false
-      loop:
-        - "{{ prod_bridge }}"
-        - "{{ mgmt_bridge }}"
+      loop: "{{ [prod_bridge, mgmt_bridge | default('')] | select() | list }}"
       register: bridge_ips
 
     - name: Display bridge status
@@ -379,10 +375,12 @@
       ansible.builtin.assert:
         that:
           - prod_ip in bridge_ips.results[0].stdout
-          - mgmt_ip in bridge_ips.results[1].stdout
+          - >
+            (mgmt_interface | default('', true) | length == 0)
+            or (bridge_ips.results | length > 1 and mgmt_ip in bridge_ips.results[1].stdout)
         fail_msg: |
           DHCP did not assign expected IPs!
-          Expected: {{ prod_ip }} and {{ mgmt_ip }}
+          Expected: {{ prod_ip }} {% if mgmt_interface | default('', true) | length > 0 %} and {{ mgmt_ip }}{% endif %}
           Check router/Pi-hole DHCP reservations
       failed_when: false
 

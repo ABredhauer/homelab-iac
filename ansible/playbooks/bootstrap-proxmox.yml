@@ -286,10 +286,12 @@
           Production Network ({{ prod_interface }}):
             Bridge: {{ prod_bridge }}
             DHCP Reserved IP: {{ prod_ip }}
+          {% if mgmt_interface is defined and mgmt_interface is not none and mgmt_interface | length > 0 %}
 
           Management Network ({{ mgmt_interface }}):
             Bridge: {{ mgmt_bridge }}
             DHCP Reserved IP: {{ mgmt_ip }}
+          {% endif %}
 
           Note: Using DHCP reservations configured in router/Pi-hole
 
@@ -322,6 +324,7 @@
               bridge-stp off
               bridge-fd 0
               # DHCP reservation: {{ prod_ip }}
+          {% if mgmt_interface is defined and mgmt_interface is not none and mgmt_interface | length > 0 %}
 
           # ===== MANAGEMENT NETWORK =====
           # USB Adapter: {{ mgmt_interface }} (MAC: {{ network_config.cluster.mac }})
@@ -334,6 +337,7 @@
               bridge-fd 0
               # DHCP reservation: {{ mgmt_ip }}
               # VLAN 10 (if needed)
+          {% endif %}
 
           source /etc/network/interfaces.d/*
         owner: root

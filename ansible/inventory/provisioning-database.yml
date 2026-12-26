@@ -118,7 +118,7 @@ all:
           
           primary_interface:
             # name: enp0s31f6
-            enx00be43ec5a8f
+            name: enx00be43ec5a8f
             mac: "00:be:43:ec:5a:8f"
             dhcp: true
             static_ip: 192.168.1.234

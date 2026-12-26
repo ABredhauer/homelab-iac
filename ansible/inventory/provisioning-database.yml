@@ -110,3 +110,51 @@ all:
             cpu: Intel i5-12500
             ram_gb: 32
             notes: Secondary node with NVMe boot drive
+        # Node 3 - Cluster member
+        mac-00be43ec5a8f:
+          target_hostname: pve-node3
+          target_description: "Proxmox Node 3 - Cluster Member"
+          node_id: 2
+          
+          primary_interface:
+            # name: enp0s31f6
+            enx00be43ec5a8f
+            mac: "00:be:43:ec:5a:8f"
+            dhcp: true
+            static_ip: 192.168.1.234
+            netmask: 255.255.255.0
+            gateway: 192.168.1.1
+            dns:
+              - 192.168.1.1
+          
+          #wifi_interface:
+          #  mac: "58:1c:f8:6d:30:49"
+          #  enabled: false  # Disable WiFi on servers
+          #  dhcp: true
+          
+          #cluster_interface:
+          #  name: enx00e04c680271
+          #  mac: "00:e0:4c:68:02:71"  # Update with actual MAC
+          #  dhcp: true
+          #  static_ip: 192.168.10.234
+          #  netmask: 255.255.255.0
+          #  vlan: 10
+          
+          target_groups:
+            - proxmox_nodes
+            - proxmox_cluster_members
+          
+          target_role: cluster_member
+          target_cluster: homelab-cluster
+          
+          storage:
+            local_disk: /dev/nvme0n1
+          #  shared_storage: true
+          #  ceph_osds:
+          #    - /dev/sda
+          
+          hardware:
+            manufacturer: Dell
+            cpu: Intel i5-12500
+            ram_gb: 32
+            notes: Third node with NVMe boot drive

@@ -182,16 +182,10 @@
     network_config: "{{ hostvars[inventory_hostname].network_interfaces }}"
     target_ip: "{{ network_config.primary.static_ip }}"
 
-    # Get actual interface names from inventory
+    # Required primary interface and bridge
     prod_interface: "{{ network_config.primary.name }}"
-    mgmt_interface: "{{ network_config.cluster.name }}"
-
     prod_bridge: vmbr0
-    mgmt_bridge: vmbr1
-
-    # DHCP reserved IPs (for documentation/validation only)
     prod_ip: "{{ network_config.primary.static_ip }}"
-    mgmt_ip: "{{ network_config.cluster.static_ip }}"
 
     # Semaphore API (from Variable Group)
     semaphore_url: "{{ SEMAPHORE_WEB_ROOT }}"
@@ -199,6 +193,17 @@
     semaphore_inventory_id: "{{ SEMAPHORE_INVENTORY_ID }}"
     semaphore_api_token: "{{ SEMAPHORE_API_TOKEN }}"
 
+  pre_tasks:
+    - name: Set optional management network variables if cluster interface is provided
+      ansible.builtin.set_fact:
+        mgmt_interface: "{{ network_config.cluster.name }}"
+        mgmt_bridge: vmbr1
+        mgmt_ip: "{{ network_config.cluster.static_ip | default(omit) }}"
+      when:
+        - network_config.cluster is defined
+        - network_config.cluster.name is defined
+        - network_config.cluster.name | length > 0
+        
   tasks:
     - name: Display bootstrap information
       ansible.builtin.debug:
